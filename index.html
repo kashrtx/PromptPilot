@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PromptPilot</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100">
+  <div class="app-shell">
+    <main class="mx-auto min-h-screen max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+      <header class="hero-panel mb-6">
+        <div>
+          <p class="eyebrow">Prompt engineering workspace</p>
+          <h1 class="hero-title">PromptPilot</h1>
+          <p class="hero-copy">
+            Build stronger prompts with a simple template, sharp feedback,
+            predictive next-line suggestions, and a cleaner final rewrite.
+          </p>
+        </div>
+
+        <div class="hero-badge">
+          <span class="status-dot status-dot--ready" aria-hidden="true"></span>
+          <span id="model-status">Prompt coach ready</span>
+        </div>
+      </header>
+
+      <section class="template-panel mb-6">
+        <div class="template-header">
+          <div>
+            <p class="panel-label">Prompt Template</p>
+            <h2 class="panel-title">A simple structure that usually scores better</h2>
+            <p class="template-copy">
+              Strong prompts usually become clearer when they explicitly state the role,
+              goal, context, output, and constraints.
+            </p>
+          </div>
+        </div>
+
+        <div class="template-grid">
+          <article class="template-step">
+            <p class="template-step-number">01</p>
+            <h3>Role</h3>
+            <p>Who the model should act as.</p>
+            <code>You are an expert...</code>
+          </article>
+
+          <article class="template-step">
+            <p class="template-step-number">02</p>
+            <h3>Goal</h3>
+            <p>What you want it to do.</p>
+            <code>Help me...</code>
+          </article>
+
+          <article class="template-step">
+            <p class="template-step-number">03</p>
+            <h3>Context</h3>
+            <p>Why this matters and who it is for.</p>
+            <code>This is for..., I need...</code>
+          </article>
+
+          <article class="template-step">
+            <p class="template-step-number">04</p>
+            <h3>Output</h3>
+            <p>What shape the answer should take.</p>
+            <code>Return the answer as...</code>
+          </article>
+
+          <article class="template-step">
+            <p class="template-step-number">05</p>
+            <h3>Constraints</h3>
+            <p>Quality bar, must-haves, and what to avoid.</p>
+            <code>Keep it..., include..., avoid...</code>
+          </article>
+        </div>
+
+        <pre class="template-example">ROLE: You are an expert [role].
+GOAL: Help me [task].
+CONTEXT: This is for [audience/use case]. I need it because [reason].
+OUTPUT: Return the answer as [format/structure].
+CONSTRAINTS: Keep it [tone/length/quality bar]. Include [must-haves]. Avoid [weaknesses].</pre>
+      </section>
+
+      <section class="layout-grid">
+        <article class="panel">
+          <div class="panel-header">
+            <div>
+              <p class="panel-label">Prompt Draft</p>
+              <h2 class="panel-title">Write your request</h2>
+            </div>
+
+            <div class="pill-row">
+              <span class="metric-pill">
+                <span class="metric-label">Words</span>
+                <span id="word-count" class="metric-value">0</span>
+              </span>
+
+              <span class="metric-pill">
+                <span class="metric-label">State</span>
+                <span id="typing-state" class="metric-value">Idle</span>
+              </span>
+            </div>
+          </div>
+
+          <label class="sr-only" for="prompt-input">Prompt input</label>
+          <textarea
+            id="prompt-input"
+            class="prompt-input"
+            placeholder="Example: You are an expert Python instructor. Help me understand Python data structures as a beginner university student who knows basic Python but struggles with the computer science intuition. Return the answer as a short lesson with sections, tiny examples, and quick practice checks. Keep it simple, clear, and practical."
+          ></textarea>
+
+          <section class="feedback-card inline-suggestions-card">
+            <div class="summary-head">
+              <div>
+                <p class="feedback-heading">Next lines</p>
+                <p id="suggestion-status" class="hint-text">
+                  Write a bit more and I’ll start suggesting strong next sentences.
+                </p>
+              </div>
+            </div>
+
+            <div id="suggested-additions" class="suggestion-list">
+              <button type="button" class="suggestion-chip">
+                Add more context about the situation, audience, or desired output.
+              </button>
+            </div>
+          </section>
+
+          <div class="editor-footer">
+            <p class="helper-text">
+              Click a suggested sentence to append it directly into your prompt.
+            </p>
+
+            <div class="action-row">
+              <button id="rewrite-button" class="secondary-button" type="button">
+                Rewrite My Prompt
+              </button>
+              <button id="copy-button" class="ghost-button" type="button" hidden>
+                Copy Prompt
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <aside class="panel">
+          <div class="panel-header">
+            <div>
+              <p class="panel-label">Live Feedback</p>
+              <h2 class="panel-title">Prompt quality monitor</h2>
+            </div>
+
+            <div id="rating-badge" class="rating-badge rating-badge--pending">
+              <span id="rating-icon" class="rating-icon" aria-hidden="true">...</span>
+              <div>
+                <p class="rating-label">Optimization</p>
+                <p id="rating-text" class="rating-text">Waiting for input</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="feedback-stack">
+            <section class="feedback-card">
+              <p class="feedback-heading">Score breakdown</p>
+
+              <div class="score-grid">
+                <div class="score-row">
+                  <div class="score-meta">
+                    <span>Clarity</span>
+                    <span id="clarity-score">0</span>
+                  </div>
+                  <div class="score-bar"><span id="clarity-bar" class="score-fill"></span></div>
+                </div>
+
+                <div class="score-row">
+                  <div class="score-meta">
+                    <span>Control</span>
+                    <span id="control-score">0</span>
+                  </div>
+                  <div class="score-bar"><span id="control-bar" class="score-fill"></span></div>
+                </div>
+
+                <div class="score-row">
+                  <div class="score-meta">
+                    <span>Context</span>
+                    <span id="context-score">0</span>
+                  </div>
+                  <div class="score-bar"><span id="context-bar" class="score-fill"></span></div>
+                </div>
+
+                <div class="score-row">
+                  <div class="score-meta">
+                    <span>Creativity</span>
+                    <span id="creativity-score">0</span>
+                  </div>
+                  <div class="score-bar"><span id="creativity-bar" class="score-fill"></span></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="feedback-card">
+              <div class="summary-head">
+                <p class="feedback-heading">Expert summary</p>
+                <span id="focus-next" class="focus-chip">Focus next: add a clear goal</span>
+              </div>
+
+              <div id="feedback-summary" class="feedback-body">
+                Start typing to get structured prompt feedback.
+              </div>
+            </section>
+
+            <section id="rewrite-panel" class="feedback-card" hidden>
+              <div class="summary-head">
+                <p class="feedback-heading">Rewrite</p>
+
+                <div class="action-row">
+                  <button id="use-rewrite-button" class="secondary-button" type="button">
+                    Use Rewrite
+                  </button>
+                  <button id="copy-rewrite-button" class="ghost-button" type="button">
+                    Copy Rewrite
+                  </button>
+                </div>
+              </div>
+
+              <pre id="rewrite-output" class="rewrite-output"></pre>
+            </section>
+          </div>
+        </aside>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
